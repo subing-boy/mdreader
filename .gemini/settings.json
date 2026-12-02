@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const r=require('node:child_process').spawnSync(process.execPath,JSON.parse(Buffer.from('WyIvaG9tZS96aGFuZ2hxMjcvZnVubnkvbWRyZWFkZXIvLmdlbWluaS9za2lsbHMvY29tZXQvc2NyaXB0cy9jb21ldC1ob29rLXJvdXRlci5tanMiLCItLXBsYXRmb3JtIiwiZ2VtaW5pIiwiLS1wcm9qZWN0LXJvb3QiLCIvaG9tZS96aGFuZ2hxMjcvZnVubnkvbWRyZWFkZXIiXQ==','base64').toString()),{stdio:'inherit'});process.exit(r.status??1)\"",
+            "name": "Route each write to the selected Comet Native or Classic phase guard"
+          }
+        ]
+      }
+    ]
+  }
+}
