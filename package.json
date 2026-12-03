@@ -1,0 +1,64 @@
+{
+  "name": "mdreader",
+  "version": "1.0.0",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "dev:web": "BUILD_TARGET=web vite",
+    "build": "tsc && vite build",
+    "build:web": "BUILD_TARGET=web tsc && BUILD_TARGET=web vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "dist:win": "npm run build && electron-builder --win portable",
+    "dist:win-dir": "npm run build && electron-builder --win dir"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Typora-like Markdown reader and WYSIWYG editor",
+  "dependencies": {
+    "@milkdown/crepe": "^7.23.1",
+    "@milkdown/kit": "^7.23.1",
+    "@milkdown/react": "^7.23.1",
+    "lucide-react": "^1.86.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "electron": "^33.2.1",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.0.2",
+    "vite": "^6.4.6",
+    "vite-plugin-electron": "^1.2.0",
+    "vite-plugin-electron-renderer": "^1.0.0",
+    "vitest": "^4.1.12"
+  },
+  "build": {
+    "appId": "com.mdreader.app",
+    "productName": "mdreader",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}.exe"
+    }
+  }
+}

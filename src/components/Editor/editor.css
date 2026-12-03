@@ -1,0 +1,171 @@
+.editor-wrapper {
+  flex: 1;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--bg-primary);
+  display: flex;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+  position: relative;
+}
+
+.typora-paper {
+  width: 100%;
+  max-width: var(--paper-width);
+  min-height: 100%;
+  padding: 48px 40px 120px 40px;
+  background-color: transparent;
+  user-select: text;
+}
+
+/* Milkdown Typography overrides for true Typora aesthetics */
+.milkdown-container {
+  width: 100%;
+  min-height: 100%;
+  outline: none;
+}
+
+.milkdown-container .milkdown {
+  outline: none;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.milkdown-container .ProseMirror {
+  outline: none;
+  min-height: 400px;
+}
+
+/* Headings in Typora style */
+.milkdown-container h1 {
+  font-size: 2.1rem;
+  font-weight: 600;
+  margin-top: 1.5em;
+  margin-bottom: 0.6em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.milkdown-container h2 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-top: 1.4em;
+  margin-bottom: 0.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.milkdown-container h3 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-top: 1.2em;
+  margin-bottom: 0.4em;
+  color: var(--text-primary);
+}
+
+.milkdown-container h4 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 1em;
+  margin-bottom: 0.4em;
+  color: var(--text-primary);
+}
+
+.milkdown-container p {
+  margin: 0.8em 0;
+  line-height: 1.75;
+}
+
+/* Blockquotes */
+.milkdown-container blockquote {
+  margin: 1em 0;
+  padding: 8px 16px;
+  border-left: 4px solid var(--border-color);
+  background-color: var(--bg-secondary);
+  color: var(--text-muted);
+  border-radius: 0 4px 4px 0;
+}
+
+/* Code and Inline Code */
+.milkdown-container code:not(pre code) {
+  background-color: var(--code-bg);
+  color: var(--accent-color);
+  padding: 0.2em 0.4em;
+  margin: 0 2px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  border: 1px solid var(--border-subtle);
+}
+
+.milkdown-container pre {
+  background-color: var(--code-bg);
+  border-radius: 6px;
+  padding: 16px;
+  margin: 1em 0;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Tables */
+.milkdown-container table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.2em 0;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.milkdown-container th,
+.milkdown-container td {
+  border: 1px solid var(--border-color);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.milkdown-container th {
+  background-color: var(--bg-secondary);
+  font-weight: 600;
+}
+
+.milkdown-container tr:nth-child(even) td {
+  background-color: var(--code-bg);
+}
+
+/* Lists */
+.milkdown-container ul,
+.milkdown-container ol {
+  margin: 0.8em 0;
+  padding-left: 24px;
+}
+
+.milkdown-container li {
+  margin: 0.3em 0;
+}
+
+/* Horizontal Rule */
+.milkdown-container hr {
+  border: none;
+  border-top: 2px solid var(--border-subtle);
+  margin: 2em 0;
+}
+
+/* Links */
+.milkdown-container a {
+  color: var(--accent-color);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s ease;
+}
+
+.milkdown-container a:hover {
+  border-bottom-color: var(--accent-color);
+}
