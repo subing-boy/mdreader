@@ -7,7 +7,7 @@ interface OutlineProps {
   onSelectHeading: (heading: HeadingItem) => void;
 }
 
-export const Outline: React.FC<OutlineProps> = ({ headings, onSelectHeading }) => {
+export const Outline = React.memo<OutlineProps>(({ headings, onSelectHeading }) => {
   if (headings.length === 0) {
     return (
       <div className="sidebar-empty">
@@ -33,4 +33,6 @@ export const Outline: React.FC<OutlineProps> = ({ headings, onSelectHeading }) =
       ))}
     </div>
   );
-};
+});
+
+Outline.displayName = 'Outline';

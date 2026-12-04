@@ -1,77 +1,106 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
 import { Crepe } from '@milkdown/crepe';
 import { replaceAll } from '@milkdown/utils';
 import '@milkdown/crepe/theme/frame.css';
 import './editor.css';
 
+export interface MarkdownEditorRef {
+  getMarkdown: () => string;
+}
+
 interface MarkdownEditorProps {
-  content: string;
+  initialContent: string;
   theme: 'github' | 'night' | 'newsprint';
-  onChange: (markdown: string) => void;
+  onDocChange?: () => void;
+  onDebouncedChange?: (markdown: string) => void;
   onSaveShortcut?: () => void;
 }
 
-export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
-  content,
+export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>(({
+  initialContent,
   theme,
-  onChange,
+  onDocChange,
+  onDebouncedChange,
   onSaveShortcut,
-}) => {
+}, ref) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const crepeRef = useRef<Crepe | null>(null);
-  const isInternalChangeRef = useRef(false);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastLoadedContentRef = useRef<string>('');
+
+  useImperativeHandle(ref, () => ({
+    getMarkdown: () => {
+      if (crepeRef.current) {
+        return crepeRef.current.getMarkdown();
+      }
+      return lastLoadedContentRef.current;
+    },
+  }), []);
 
   useEffect(() => {
     if (!containerRef.current) return;
 
-    // Initialize Milkdown Crepe Editor
+    // Initialize Milkdown Crepe Editor with P0 feature pruning
     const crepe = new Crepe({
       root: containerRef.current,
-      defaultValue: content,
+      defaultValue: initialContent,
+      features: {
+        [Crepe.Feature.AI]: false,
+        [Crepe.Feature.Latex]: false,
+        [Crepe.Feature.CodeMirror]: false,
+      },
     });
 
     crepe.on((listener) => {
       listener.markdownUpdated((_ctx, markdown, prevMarkdown) => {
         if (markdown !== prevMarkdown) {
-          isInternalChangeRef.current = true;
-          onChange(markdown);
+          lastLoadedContentRef.current = markdown;
+          if (onDocChange) {
+            onDocChange();
+          }
+
+          if (debounceTimerRef.current) {
+            clearTimeout(debounceTimerRef.current);
+          }
+          debounceTimerRef.current = setTimeout(() => {
+            if (onDebouncedChange) {
+              onDebouncedChange(markdown);
+            }
+          }, 350);
         }
       });
     });
 
     crepe.create().then(() => {
       crepeRef.current = crepe;
-      lastLoadedContentRef.current = content;
+      lastLoadedContentRef.current = initialContent;
     });
 
     return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
       crepe.destroy().then(() => {
         crepeRef.current = null;
       });
     };
-  }, []); // Run once on mount
+  }, []);
 
-  // Handle external content change (e.g. when opening a new file)
+  // Update editor content when external document changes
   useEffect(() => {
     if (!crepeRef.current) return;
 
-    if (isInternalChangeRef.current) {
-      isInternalChangeRef.current = false;
-      return;
-    }
-
-    if (content !== lastLoadedContentRef.current) {
-      lastLoadedContentRef.current = content;
+    if (initialContent !== lastLoadedContentRef.current) {
+      lastLoadedContentRef.current = initialContent;
       try {
-        crepeRef.current.editor.action(replaceAll(content));
+        crepeRef.current.editor.action(replaceAll(initialContent));
       } catch (err) {
         console.error('Failed to replace editor content:', err);
       }
     }
-  }, [content]);
+  }, [initialContent]);
 
-  // Handle global shortcuts inside editor (Ctrl+S)
+  // Handle Ctrl+S inside editor
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
@@ -93,4 +122,6 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
       </div>
     </div>
   );
-};
+});
+
+MarkdownEditor.displayName = 'MarkdownEditor';

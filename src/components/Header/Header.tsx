@@ -29,7 +29,7 @@ interface HeaderProps {
   onSelectTheme: (theme: 'github' | 'night' | 'newsprint') => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({
+export const Header = React.memo<HeaderProps>(({
   currentFileName,
   isDirty,
   isSaving,
@@ -136,4 +136,6 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
     </header>
   );
-};
+});
+
+Header.displayName = 'Header';

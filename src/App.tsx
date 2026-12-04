@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Header } from './components/Header/Header';
 import { FileTree } from './components/Sidebar/FileTree';
 import { Outline } from './components/Sidebar/Outline';
-import { MarkdownEditor } from './components/Editor/MarkdownEditor';
+import { MarkdownEditor, MarkdownEditorRef } from './components/Editor/MarkdownEditor';
 import { fileSystem, DEMO_FILES, DEMO_TREE } from './utils/fileSystem';
 import { extractHeadings } from './utils/tocExtractor';
 import { FileItem, HeadingItem } from './types/electron';
@@ -17,33 +17,32 @@ export const App: React.FC = () => {
   const [fileTree, setFileTree] = useState<FileItem[]>(DEMO_TREE);
   const [currentFilePath, setCurrentFilePath] = useState<string | null>('/demo/Typora-Features.md');
   const [currentFileName, setCurrentFileName] = useState<string | null>('Typora-Features.md');
-  const [content, setContent] = useState<string>(DEMO_FILES['/demo/Typora-Features.md'] || '');
+  const [initialContent, setInitialContent] = useState<string>(DEMO_FILES['/demo/Typora-Features.md'] || '');
+  const [headings, setHeadings] = useState<HeadingItem[]>(() => extractHeadings(DEMO_FILES['/demo/Typora-Features.md'] || ''));
   const [isDirty, setIsDirty] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
+
+  const editorRef = useRef<MarkdownEditorRef | null>(null);
 
   // Sync theme to root element dataset
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  // Extract outline headings dynamically from content
-  const headings = useMemo(() => {
-    return extractHeadings(content);
-  }, [content]);
-
-  // Handle Save File
+  // Handle Save File: pull markdown directly from editorRef
   const handleSave = useCallback(async () => {
     if (!currentFilePath) return;
     setIsSaving(true);
     try {
-      await fileSystem.saveFile(currentFilePath, content);
+      const currentMarkdown = editorRef.current?.getMarkdown() ?? initialContent;
+      await fileSystem.saveFile(currentFilePath, currentMarkdown);
       setIsDirty(false);
     } catch (err) {
       console.error('Failed to save file:', err);
     } finally {
       setIsSaving(false);
     }
-  }, [currentFilePath, content]);
+  }, [currentFilePath, initialContent]);
 
   // Handle Open Folder
   const handleOpenFolder = useCallback(async () => {
@@ -51,7 +50,6 @@ export const App: React.FC = () => {
       const res = await fileSystem.openFolder();
       if (res && res.tree.length > 0) {
         setFileTree(res.tree);
-        // Find first file in tree to open
         const findFirstFile = (items: FileItem[]): FileItem | null => {
           for (const item of items) {
             if (!item.isDirectory) return item;
@@ -67,7 +65,8 @@ export const App: React.FC = () => {
           const fileContent = await fileSystem.readFile(first.path);
           setCurrentFilePath(first.path);
           setCurrentFileName(first.name);
-          setContent(fileContent);
+          setInitialContent(fileContent);
+          setHeadings(extractHeadings(fileContent));
           setIsDirty(false);
         }
       }
@@ -83,7 +82,8 @@ export const App: React.FC = () => {
       if (res) {
         setCurrentFilePath(res.path);
         setCurrentFileName(res.name);
-        setContent(res.content);
+        setInitialContent(res.content);
+        setHeadings(extractHeadings(res.content));
         setIsDirty(false);
       }
     } catch (err) {
@@ -103,7 +103,8 @@ export const App: React.FC = () => {
       const fileContent = await fileSystem.readFile(path);
       setCurrentFilePath(path);
       setCurrentFileName(name);
-      setContent(fileContent);
+      setInitialContent(fileContent);
+      setHeadings(extractHeadings(fileContent));
       setIsDirty(false);
     } catch (err) {
       console.error('Failed to read file:', path, err);
@@ -122,10 +123,10 @@ export const App: React.FC = () => {
         setCurrentFilePath(created.path);
         setCurrentFileName(created.name);
         const newContent = await fileSystem.readFile(created.path);
-        setContent(newContent);
+        setInitialContent(newContent);
+        setHeadings(extractHeadings(newContent));
         setIsDirty(false);
 
-        // Refresh file tree if parent folder is known
         const updatedFolder = await fileSystem.openFolder();
         if (updatedFolder) {
           setFileTree(updatedFolder.tree);
@@ -136,7 +137,7 @@ export const App: React.FC = () => {
     }
   }, [currentFilePath]);
 
-  // Handle Clicking on an Outline Heading (Smooth Scrolling to target)
+  // Handle Clicking on an Outline Heading
   const handleSelectHeading = useCallback((heading: HeadingItem) => {
     const paper = document.querySelector('.milkdown-container');
     if (!paper) return;
@@ -149,6 +150,16 @@ export const App: React.FC = () => {
         break;
       }
     }
+  }, []);
+
+  // Debounced handler to update outline only when typing pauses
+  const handleDebouncedContentChange = useCallback((latestMarkdown: string) => {
+    setHeadings(extractHeadings(latestMarkdown));
+  }, []);
+
+  // Lightweight immediate change handler just for dirty indicator
+  const handleDocChange = useCallback(() => {
+    setIsDirty(true);
   }, []);
 
   // Bind Native Menu actions from Electron
@@ -217,12 +228,11 @@ export const App: React.FC = () => {
 
         <main className="editor-main-area">
           <MarkdownEditor
-            content={content}
+            ref={editorRef}
+            initialContent={initialContent}
             theme={theme}
-            onChange={(newMarkdown) => {
-              setContent(newMarkdown);
-              setIsDirty(true);
-            }}
+            onDocChange={handleDocChange}
+            onDebouncedChange={handleDebouncedContentChange}
             onSaveShortcut={handleSave}
           />
         </main>

@@ -88,7 +88,7 @@ const FileTreeItem: React.FC<FileTreeItemProps> = ({
   );
 };
 
-export const FileTree: React.FC<FileTreeProps> = ({
+export const FileTree = React.memo<FileTreeProps>(({
   items,
   activeFilePath,
   onSelectFile,
@@ -117,4 +117,6 @@ export const FileTree: React.FC<FileTreeProps> = ({
       ))}
     </div>
   );
-};
+});
+
+FileTree.displayName = 'FileTree';
